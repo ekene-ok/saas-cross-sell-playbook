@@ -35,6 +35,36 @@ PROJECT = {
     "customer-value-emails": "#3d5a98",
 }
 
+# Dark versions for readers who use GitHub in dark mode: run any chart script with CHART_THEME=dark.
+# Charts are then saved next to the light ones with a _dark suffix, and the README shows whichever fits.
+DARK = os.environ.get("CHART_THEME") == "dark"
+PROJECT_DARK = {
+    "city-expansion-scorecard": "#6eadff",
+    "campaign-uplift-targeting": "#ff8253",
+    "saas-cross-sell-playbook": "#54c396",
+    "business-review-agent": "#a09eff",
+    "marketplace-supply-simulation": "#6ac367",
+    "market-entry-investment-case": "#f97ab0",
+    "funnel-attribution-audit": "#ef904c",
+    "gtm-launch-playbook": "#ff7c87",
+    "crm-data-hygiene-audit": "#3abce0",
+    "marketing-workflows": "#cba647",
+    "customer-value-emails": "#84a9f7",
+    "hubspot-lifecycle-routing": "#2fbed8",
+    "customer-roi-model": "#5fc28f",
+    "health-ad-compliance-checker": "#b594ff",
+}
+if DARK:
+    INK, MUTED, CONTEXT, HAIRLINE, SURFACE = "#e6edf3", "#9198a1", "#555b63", "#30363d", "#0d1117"
+    PROJECT = {k: PROJECT_DARK.get(k, v) for k, v in PROJECT.items()}
+    BRAND_ACCENT = PROJECT_DARK["campaign-uplift-targeting"]
+
+
+def _out(path):
+    """Where to save: the _dark twin of the path in dark mode."""
+    p = str(path)
+    return p[:-4] + "_dark.png" if DARK and p.endswith(".png") else path
+
 # Chart typeface, bundled in fonts/ at the repo root (SIL Open Font License) so charts look the same on any machine
 FONT, FONT_FILE = "IBM Plex Sans", "IBMPlexSans-Regular.ttf"
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -91,7 +121,7 @@ def source(fig, text):
 
 def finish(fig, path, top=0.84, bottom=0.12, left=0.08, right=0.97):
     fig.subplots_adjust(top=top, bottom=bottom, left=left, right=right)
-    fig.savefig(path, dpi=150, facecolor=SURFACE)
+    fig.savefig(_out(path), dpi=150, facecolor=SURFACE)
     plt.close(fig)
 
 
@@ -131,7 +161,7 @@ def credit(fig, text):
 
 
 def save(fig, path):
-    fig.savefig(path, dpi=200, facecolor=SURFACE)
+    fig.savefig(_out(path), dpi=200, facecolor=SURFACE)
     plt.close(fig)
 
 
@@ -151,8 +181,9 @@ def _row_labels(ax, ys, labels, highlight, sublabels=None):
         ax.text(-0.02, y - 0.2, sub, transform=tr, ha="right", va="center", fontsize=9.5, color=MUTED)
 
 
-def hbar(ax, labels, values, highlight, fmt, color, xmax=None, sublabels=None):
-    """Horizontal bars, first item at the top. highlight: set of indexes drawn in the project colour."""
+def hbar(ax, labels, values, highlight, fmt, color, xmax=None, sublabels=None, room=0.0):
+    """Horizontal bars, first item at the top. highlight: set of indexes drawn in the project colour.
+    room: extra space on the right, as a share of the axis, for a note after a value."""
     n = len(values)
     ys = list(range(n))[::-1]
     lo = min(0, min(values))
@@ -167,7 +198,7 @@ def hbar(ax, labels, values, highlight, fmt, color, xmax=None, sublabels=None):
     _row_labels(ax, ys, labels, highlight, sublabels)
     ax.set_ylim(-0.6, n - 0.4)
     big_neg = lo < -span * 0.05
-    ax.set_xlim(lo - span * 0.3 if big_neg else min(lo, 0), hi + span * 0.16)
+    ax.set_xlim(lo - span * 0.3 if big_neg else min(lo, 0), hi + span * (0.16 + room))
     ax.set_xticks([])
     ax.axvline(0, color=HAIRLINE, linewidth=1)
     return ax
@@ -238,6 +269,21 @@ def paired_hbar(ax, labels, before, after, highlight, fmt, color, names=("Before
     ax.axvline(0, color=HAIRLINE, linewidth=1)
     return ax
 
+
+
+NOTE = 10   # size of a pointer note on a chart
+
+
+def note(ax, x, y, text, ha="left", va="center"):
+    """A short note in data coordinates that says why a bar matters. Text colour, never the series colour."""
+    return ax.text(x, y, text, ha=ha, va=va, fontsize=NOTE, color=INK)
+
+
+def note_after(ax, value_label, text, gap=8, nth=0):
+    """A short note placed just after an existing value label on the chart, found by its text (for example "36%")."""
+    hits = [t for t in ax.texts if t.get_text() == value_label]
+    return ax.annotate(text, xy=(1, 0.5), xycoords=hits[nth], xytext=(gap, 0), textcoords="offset points",
+                       ha="left", va="center", fontsize=NOTE, color=INK)
 
 def line_axes(ax, xaxis=True, yfmt=None):
     """Line charts: keep a bottom baseline and light y tick labels, no gridlines."""

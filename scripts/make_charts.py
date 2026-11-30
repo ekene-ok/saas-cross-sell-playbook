@@ -20,11 +20,12 @@ short = {"Month-to-month, 12+ months": "Monthly, year 2+", "First-year month-to-
          "Annual or two-year contract": "Annual contracts", "First-year month-to-month, DSL": "Monthly DSL, year 1"}
 fig, ax = b.chart(height=4.2, label_in=1.75)
 b.hbar(ax, [short.get(g, g) for g in c.churn_group], (c.share_of_churned_revenue * 100).tolist(),
-       {list(c.churn_group).index(target)}, lambda v: f"{v:.0f}%", HL)
+       {list(c.churn_group).index(target)}, lambda v: f"{v:.0f}%", HL, room=0.35)
 share = c.loc[c.churn_group == target, "customers"].iloc[0] / total_customers
 b.titles(fig, f"First-year fiber customers are {share:.0%} of the base but 37% of lost revenue",
          "Share of revenue lost when customers cancel, by group. Monthly means no contract")
 b.credit(fig, "IBM Telco Customer Churn sample, 5,517 internet customers")
+b.note_after(ax, "37%", f"from {share:.0%} of customers")
 b.save(fig, OUT / "01_where_churned_revenue_comes_from.png")
 
 # Chart 2: the offers on the table are small next to the churn problem

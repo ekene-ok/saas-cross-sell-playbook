@@ -11,11 +11,17 @@ A subscription business (internet service plus add-ons like security and streami
 - **The usual fixes don't solve it.** A discount for a one-year contract costs more than it saves, and adding protection services only slightly reduces who leaves
 - **The cause isn't clear yet.** It could be price or service quality, and this data can't tell which
 
-![Where lost revenue comes from](charts/01_where_churned_revenue_comes_from.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/01_where_churned_revenue_comes_from_dark.png">
+  <img alt="Where lost revenue comes from" src="charts/01_where_churned_revenue_comes_from.png">
+</picture>
 
 **How to read it:** each bar is a group's share of the revenue lost when customers cancel. The green bar, first-year fiber customers with no contract, holds 37% of it while making up only 16% of customers.
 
-![Cross-sell offers are small next to churn](charts/02_offers_are_small.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/02_offers_are_small_dark.png">
+  <img alt="Cross-sell offers are small next to churn" src="charts/02_offers_are_small.png">
+</picture>
 
 ## What I'd do
 
