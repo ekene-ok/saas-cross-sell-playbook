@@ -5,7 +5,10 @@ a short deck underneath, one highlight colour with grey for context, direct labe
 no gridlines, horizontal text only, bars from zero, and a source line.
 Colours are validated with the dataviz palette checks (lightness band, chroma, contrast, CVD).
 """
+import os
+
 import matplotlib
+from matplotlib import font_manager
 import matplotlib.pyplot as plt
 import matplotlib.ticker
 import matplotlib.transforms
@@ -32,9 +35,17 @@ PROJECT = {
     "customer-value-emails": "#3d5a98",
 }
 
+# Chart typeface, bundled in fonts/ at the repo root (SIL Open Font License) so charts look the same on any machine
+FONT, FONT_FILE = "IBM Plex Sans", "IBMPlexSans-Regular.ttf"
+_here = os.path.dirname(os.path.abspath(__file__))
+for _p in (os.path.join(_here, "..", "fonts", FONT_FILE), os.path.join(_here, "fonts", FONT_FILE)):
+    if os.path.exists(_p):
+        font_manager.fontManager.addfont(_p)
+        break
+
 matplotlib.rcParams.update({
     "font.family": "sans-serif",
-    "font.sans-serif": ["Inter", "Helvetica", "Arial", "DejaVu Sans"],
+    "font.sans-serif": [FONT, "Helvetica", "Arial", "DejaVu Sans"],
     "axes.edgecolor": HAIRLINE,
     "axes.labelcolor": MUTED,
     "xtick.color": MUTED,
@@ -71,11 +82,11 @@ def headline(fig, title, deck=None):
     """Takeaway headline in sentence case, regular weight, with an optional deck."""
     fig.text(0.03, 0.965, title, fontsize=15, color=INK, ha="left", va="top")
     if deck:
-        fig.text(0.03, 0.905, deck, fontsize=10.5, color=MUTED, ha="left", va="top")
+        fig.text(0.03, 0.905, deck, fontsize=11.5, color=MUTED, ha="left", va="top")
 
 
 def source(fig, text):
-    fig.text(0.03, 0.02, f"Source: {text}", fontsize=8.5, color=MUTED, ha="left", va="bottom")
+    fig.text(0.03, 0.02, f"Source: {text}", fontsize=9.5, color=MUTED, ha="left", va="bottom")
 
 
 def finish(fig, path, top=0.84, bottom=0.12, left=0.08, right=0.97):
@@ -111,11 +122,11 @@ def titles(fig, title, deck=None):
     h = fig._h
     fig.text(LEFT_IN / WIDTH, 1 - TITLE_IN / h, title, fontsize=15, color=INK, ha="left", va="center")
     if deck:
-        fig.text(LEFT_IN / WIDTH, 1 - DECK_IN / h, deck, fontsize=10.5, color=MUTED, ha="left", va="center")
+        fig.text(LEFT_IN / WIDTH, 1 - DECK_IN / h, deck, fontsize=11.5, color=MUTED, ha="left", va="center")
 
 
 def credit(fig, text):
-    fig.text(LEFT_IN / WIDTH, SOURCE_IN / fig._h, f"Source: {text}", fontsize=8, color=MUTED, ha="left",
+    fig.text(LEFT_IN / WIDTH, SOURCE_IN / fig._h, f"Source: {text}", fontsize=9.5, color=MUTED, ha="left",
              va="bottom")
 
 
@@ -137,7 +148,7 @@ def _row_labels(ax, ys, labels, highlight, sublabels=None):
     for i, (y, lab, sub) in enumerate(zip(ys, labels, sublabels)):
         ax.text(-0.02, y + 0.13, lab, transform=tr, ha="right", va="center", fontsize=VALUE,
                 color=INK if i in highlight else MUTED)
-        ax.text(-0.02, y - 0.2, sub, transform=tr, ha="right", va="center", fontsize=8.5, color=MUTED)
+        ax.text(-0.02, y - 0.2, sub, transform=tr, ha="right", va="center", fontsize=9.5, color=MUTED)
 
 
 def hbar(ax, labels, values, highlight, fmt, color, xmax=None, sublabels=None):
@@ -198,7 +209,7 @@ def dotrange(ax, labels, est, lo, hi, highlight, fmt, color, xlim=None, zero=Tru
     ax.set_xticks([])
     if zero:
         ax.axvline(0, color=HAIRLINE, linewidth=1)
-        ax.text(0, -0.55, "0", ha="center", va="top", fontsize=9, color=MUTED)
+        ax.text(0, -0.55, "0", ha="center", va="top", fontsize=9.5, color=MUTED)
     return ax
 
 
@@ -211,12 +222,12 @@ def paired_hbar(ax, labels, before, after, highlight, fmt, color, names=("Before
         ca = color
         ax.barh(y + 0.17, a, height=0.3, color=CONTEXT, linewidth=0)
         ax.barh(y - 0.17, b_, height=0.3, color=ca, linewidth=0)
-        ax.text(a + hi * 0.015, y + 0.17, fmt(a), va="center", fontsize=9.5, color=MUTED)
+        ax.text(a + hi * 0.015, y + 0.17, fmt(a), va="center", fontsize=10, color=MUTED)
         ax.text(b_ + hi * 0.015, y - 0.17, fmt(b_), va="center", fontsize=VALUE,
                 color=INK if i in highlight else MUTED)
     top = ys[0]
-    ax.text(hi * 1.22, top + 0.17, names[0], va="center", fontsize=9, color=MUTED)
-    ax.text(hi * 1.22, top - 0.17, names[1], va="center", fontsize=9, color=color)
+    ax.text(hi * 1.22, top + 0.17, names[0], va="center", fontsize=9.5, color=MUTED)
+    ax.text(hi * 1.22, top - 0.17, names[1], va="center", fontsize=9.5, color=color)
     ax.set_yticks(ys)
     ax.set_yticklabels(labels)
     for i, t in enumerate(ax.get_yticklabels()):

@@ -34,7 +34,7 @@ bundle = pd.read_csv(RES / "bundle_scenarios.csv").annual_value.max()
 contract = pd.read_csv(RES / "contract_offer_scenarios.csv").annual_net_value.max()
 fiber_lost = c.loc[c.churn_group == target, "revenue_churned"].iloc[0]
 vals = [fiber_lost / 1e3, upsell / 1e3, bundle / 1e3, contract / 1e3]
-fig, ax = b.chart(height=4.2, label_in=1.75)
+fig, ax = b.chart(height=4.2, label_in=2.15)
 b.hbar(ax, ["Fiber cancellations", "Streaming add-on", "Protection bundle", "Contract discount"], vals, {0},
        lambda v: f"-${abs(v):,.0f}K" if v < 0 else f"${v:,.0f}K", HL,
        sublabels=["revenue lost, first-year customers", "best case for the offer", "best case for the offer",
